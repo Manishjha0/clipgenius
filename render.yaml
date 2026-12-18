@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: clipgenius
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: clipgenius-data
+      mountPath: /data
+      sizeGB: 10

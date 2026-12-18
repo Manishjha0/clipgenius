@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipGenius AI | Studio</title>
+
+<style>
+:root {
+    --bg: #09090f;
+    --panel: #11111b;
+    --panel2: #171725;
+    --border: #29283a;
+    --purple: #8b5cf6;
+    --purple-light: #a78bfa;
+    --text: #f5f3ff;
+    --muted: #9996ad;
+    --green: #4ade80;
+    --red: #f87171;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 245px;
+    background: #0d0d15;
+    border-right: 1px solid var(--border);
+    padding: 28px 18px;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 42px;
+}
+
+.logo span {
+    color: var(--purple-light);
+}
+
+.nav-label {
+    color: #77748a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 25px 10px 12px;
+}
+
+.nav-item {
+    padding: 12px;
+    border-radius: 10px;
+    color: var(--muted);
+    margin-bottom: 7px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: 0.15s;
+    user-select: none;
+}
+
+.nav-item:hover {
+    color: var(--text);
+    background: rgba(139, 92, 246, 0.08);
+}
+
+.nav-item.active {
+    color: white;
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+}
+
+.nav-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.2);
+    color: #ddd6fe;
+}
+
+.view-section {
+    display: none;
+}
+
+.view-section.active {
+    display: block;
+}
+
+/* Projects & Clips Grids */
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.section-header h2 {
+    font-size: 26px;
+    letter-spacing: -0.8px;
+    margin-bottom: 6px;
+}
+
+.section-header p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+}
+
+.library-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: 0.2s;
+    min-width: 0;
+}
+
+.library-card:hover {
+    border-color: #65509b;
+    transform: translateY(-2px);
+}
+
+.project-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #08080d;
+    display: block;
+}
+
+.clip-video-player {
+    width: 100%;
+    max-height: 360px;
+    border-radius: 10px;
+    background: #000;
+    display: block;
+}
+
+.badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(139, 92, 246, 0.14);
+    color: #c4b5fd;
+}
+
+.pill.youtube {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+}
+
+.pill.green {
+    background: rgba(74, 222, 128, 0.14);
+    color: #86efac;
+}
+
+.pill.muted {
+    background: rgba(153, 150, 173, 0.14);
+    color: var(--muted);
+}
+
+.card-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.card-meta {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.card-actions .primary-btn,
+.card-actions .secondary-btn {
+    flex: 1;
+    text-align: center;
+    text-decoration: none;
+    padding: 10px 12px;
+    font-size: 12px;
+}
+
+.danger-btn {
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.danger-btn:hover {
+    background: rgba(248, 113, 113, 0.22);
+}
+
+.sidebar-bottom {
+    margin-top: 55px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Main */
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 38px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 42px;
+}
+
+.breadcrumb {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.workspace {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #ddd6fe;
+}
+
+.hero {
+    margin-bottom: 32px;
+}
+
+.eyebrow {
+    color: var(--purple-light);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 13px;
+}
+
+h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -1.8px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Upload & YouTube */
+
+.upload-panel {
+    background: linear-gradient(145deg, #171526, #11111b);
+    border: 1px solid #37304f;
+    border-radius: 18px;
+    padding: 27px;
+    margin-bottom: 30px;
+}
+
+.upload-heading {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.upload-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.youtube-box {
+    margin-bottom: 24px;
+}
+
+.youtube-input-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.youtube-input {
+    flex: 1;
+    min-width: 240px;
+    padding: 13px 15px;
+    background: #171725;
+    border: 1px solid #514474;
+    border-radius: 10px;
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+.youtube-input:focus {
+    border-color: var(--purple-light);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+}
+
+.secondary-btn {
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid #514474;
+    color: #e4dcff;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.secondary-btn:hover {
+    background: rgba(139, 92, 246, 0.24);
+}
+
+.youtube-meta-card {
+    margin-top: 16px;
+    background: rgba(17, 17, 27, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: none;
+}
+
+.youtube-meta-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.youtube-meta-thumb {
+    width: 148px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #08080d;
+    flex-shrink: 0;
+}
+
+.youtube-meta-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.youtube-meta-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.youtube-meta-sub {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.youtube-meta-warn {
+    color: var(--red);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.youtube-embed-wrap {
+    margin-top: 12px;
+    display: none;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 22px 0;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+.drop-zone {
+    border: 1.5px dashed #514474;
+    background: rgba(139, 92, 246, 0.045);
+    border-radius: 14px;
+    padding: 34px 20px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.drop-zone.dragover {
+    background: rgba(139, 92, 246, 0.15);
+    border-color: var(--purple-light);
+}
+
+.upload-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: rgba(139, 92, 246, 0.18);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 14px;
+    font-size: 22px;
+}
+
+.drop-zone h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.drop-zone p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+.primary-btn {
+    background: linear-gradient(135deg, #8b5cf6, #6d3be8);
+    border: none;
+    color: white;
+    padding: 12px 21px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.primary-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 22px rgba(139, 92, 246, 0.25);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.file-name {
+    color: var(--purple-light);
+    font-size: 12px;
+    margin-top: 14px;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 17px;
+    line-height: 1.6;
+}
+
+.status.error {
+    color: var(--red);
+}
+
+.status.success {
+    color: var(--green);
+}
+
+/* Preview + Custom Clip */
+
+.preview {
+    margin-top: 25px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: none;
+}
+
+.preview video {
+    width: 100%;
+    max-height: 380px;
+    background: #000;
+    border-radius: 12px;
+}
+
+.preview h3 {
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.custom-clip-bar {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.time-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.time-field label {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.time-input {
+    width: 96px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 13px;
+}
+
+/* Results */
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 35px 0 20px;
+}
+
+.results-header h2 {
+    font-size: 20px;
+    letter-spacing: -0.5px;
+}
+
+.results-header span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.highlight-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 20px;
+    transition: 0.2s;
+    min-width: 0;
+}
+
+.highlight-thumbnail {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #08080d;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.highlight-preview {
+    width: 100%;
+    margin-bottom: 15px;
+    display: none;
+}
+
+.highlight-preview video {
+    width: 100%;
+    max-height: 300px;
+    border-radius: 10px;
+    background: #000;
+}
+
+.preview-btn {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #514474;
+    background: rgba(139, 92, 246, 0.08);
+    color: #d8ccff;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.highlight-card:hover {
+    border-color: #65509b;
+    transform: translateY(-2px);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.clip-number {
+    color: var(--purple-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.score {
+    background: rgba(139, 92, 246, 0.16);
+    color: #c4b5fd;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.score.high {
+    background: rgba(74, 222, 128, 0.16);
+    color: #86efac;
+}
+
+.clip-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+/* Pro Export Style Toolbar */
+
+.style-toolbar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 22px 0 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.style-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.style-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.pill-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.style-pill {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.15s;
+}
+
+.style-pill:hover {
+    color: var(--text);
+    border-color: #5b4688;
+}
+
+.style-pill.active {
+    background: rgba(139, 92, 246, 0.22);
+    border-color: var(--purple-light);
+    color: #ffffff;
+}
+
+.rendered-clip-box {
+    margin-top: 12px;
+    display: none;
+}
+
+.rendered-clip-box video {
+    width: 100%;
+    max-height: 360px;
+    border-radius: 10px;
+    background: #000;
+    margin-bottom: 8px;
+}
+
+.time {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.trim-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.trim-row label {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.trim-row input {
+    width: 78px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 12px;
+}
+
+.clip-text {
+    color: #eeeafc;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 70px;
+    overflow-wrap: anywhere;
+}
+
+.reasons {
+    color: var(--purple-light);
+    font-size: 11px;
+    margin: 15px 0;
+    line-height: 1.6;
+}
+
+.create-btn {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #5b4688;
+    background: rgba(139, 92, 246, 0.12);
+    color: #d8ccff;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.create-btn:hover {
+    background: rgba(139, 92, 246, 0.25);
+}
+
+.clip-status {
+    font-size: 12px;
+    margin-top: 13px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.download-link {
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.download-link:hover {
+    text-decoration: underline;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    padding: 35px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .main {
+        padding: 25px 22px;
+    }
+}
+
+@media (max-width: 650px) {
+    .app {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 18px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+        margin-bottom: 18px;
+    }
+
+    .nav-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-list {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .nav-item {
+        margin-bottom: 0;
+        padding: 9px 12px;
+        font-size: 13px;
+        gap: 6px;
+    }
+
+    .main {
+        padding: 24px 16px;
+    }
+
+    .topbar {
+        margin-bottom: 30px;
+    }
+
+    .highlights-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .upload-panel {
+        padding: 18px;
+    }
+
+    .drop-zone {
+        padding: 28px 12px;
+    }
+
+    .youtube-meta-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .youtube-meta-thumb {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">Clip<span>Genius</span> AI</div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <div class="nav-list">
+            <div class="nav-item active" data-view="studio">
+                <span>◈ &nbsp; Video Studio</span>
+            </div>
+            <div class="nav-item" data-view="projects">
+                <span>▣ &nbsp; My Projects</span>
+                <span class="nav-badge" id="projectsBadge">0</span>
+            </div>
+            <div class="nav-item" data-view="clips">
+                <span>✂ &nbsp; My Clips</span>
+                <span class="nav-badge" id="clipsBadge">0</span>
+            </div>
+        </div>
+
+        <div class="nav-label">PREFERENCES</div>
+        <div class="nav-item" style="opacity:0.55;cursor:default;">
+            <span>⚙ &nbsp; Settings</span>
+        </div>
+
+        <div class="sidebar-bottom">
+            <strong>ClipGenius AI</strong><br>
+            Your video repurposing studio.<br><br>
+            <span style="color:#a78bfa">●</span> Local development version
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="breadcrumb" id="breadcrumb">Workspace / Video Studio</div>
+            <div class="workspace">✦ Personal Workspace</div>
+        </header>
+
+        <div id="view-studio" class="view-section active">
+
+        <section class="hero">
+            <div class="eyebrow">AI VIDEO REPURPOSING STUDIO</div>
+            <h1>Turn long videos into<br>viral-ready moments.</h1>
+            <p>
+                Paste a YouTube link or upload a video. Let AI transcribe it, detect
+                highlights, and export 9:16 clips in seconds.
+            </p>
+        </section>
+
+        <section class="upload-panel">
+
+            <div class="upload-heading">Import from YouTube</div>
+            <div class="upload-subtitle">
+                Paste any YouTube video, Shorts, or youtu.be link (up to 60 minutes).
+            </div>
+
+            <div class="youtube-box">
+                <div class="youtube-input-row">
+                    <input
+                        type="text"
+                        id="youtubeUrl"
+                        class="youtube-input"
+                        placeholder="https://www.youtube.com/watch?v=..."
+                    >
+                    <button class="secondary-btn" id="previewYoutube">
+                        Preview
+                    </button>
+                    <button class="primary-btn" id="processYoutube">
+                        Import &amp; Find Highlights
+                    </button>
+                </div>
+
+                <div class="youtube-meta-card" id="youtubeMetaCard">
+                    <div class="youtube-meta-row">
+                        <img id="ytThumb" class="youtube-meta-thumb" alt="YouTube thumbnail">
+                        <div class="youtube-meta-info">
+                            <div class="youtube-meta-title" id="ytTitle"></div>
+                            <div class="youtube-meta-sub" id="ytSub"></div>
+                            <button class="secondary-btn" id="toggleEmbedBtn" style="padding:7px 12px;font-size:12px;">
+                                ▶ Show YouTube Player
+                            </button>
+                            <div class="youtube-meta-warn" id="ytWarn"></div>
+                        </div>
+                    </div>
+                    <div class="youtube-embed-wrap" id="youtubeEmbedWrap"></div>
+                </div>
+            </div>
+
+            <div class="divider">OR UPLOAD A LOCAL VIDEO</div>
+
+            <div class="drop-zone" id="dropZone">
+
+                <div class="upload-icon">⇧</div>
+
+                <h3>Drag and drop your video here</h3>
+
+                <p>MP4, MOV, MKV or WEBM supported</p>
+
+                <input
+                    type="file"
+                    id="videoInput"
+                    accept="video/mp4,video/quicktime,video/x-matroska,video/webm"
+                    hidden
+                >
+
+                <button class="primary-btn" id="browseBtn">
+                    Browse video
+                </button>
+
+                <div class="file-name" id="fileName"></div>
+
+            </div>
+
+            <button class="primary-btn" id="uploadBtn" style="margin-top:15px;">
+                Upload &amp; Find Highlights
+            </button>
+
+            <div class="status" id="status">
+                Ready. Paste a YouTube URL or select a local video to get started.
+            </div>
+
+        </section>
+
+        <section class="preview" id="preview">
+            <h3 id="previewHeading">Video preview</h3>
+            <video id="videoPreview" controls></video>
+
+            <div class="custom-clip-bar" id="customClipBar" style="display:none;">
+                <div class="time-field">
+                    <label for="customStart">Start (sec)</label>
+                    <input type="number" id="customStart" class="time-input" min="0" step="0.5" value="0">
+                </div>
+                <button class="secondary-btn" id="setStartNow" type="button" style="padding:9px 12px;font-size:12px;">
+                    Set Start
+                </button>
+                <div class="time-field">
+                    <label for="customEnd">End (sec)</label>
+                    <input type="number" id="customEnd" class="time-input" min="0" step="0.5" value="15">
+                </div>
+                <button class="secondary-btn" id="setEndNow" type="button" style="padding:9px 12px;font-size:12px;">
+                    Set End
+                </button>
+                <button class="primary-btn" id="createCustomClipBtn" type="button">
+                    ✂ Create Custom 9:16 Clip
+                </button>
+                <div class="clip-status" id="customClipStatus" style="margin-top:0;flex-basis:100%;"></div>
+            </div>
+        </section>
+
+        <section>
+
+            <div class="results-header">
+                <h2>Detected Highlights</h2>
+                <span id="resultCount">No clips generated yet</span>
+            </div>
+
+            <div class="style-toolbar">
+                <div class="style-group">
+                    <div class="style-group-label">Animated Captions</div>
+                    <div class="pill-selector" id="captionStyleSelector">
+                        <button type="button" class="style-pill active" data-caption="hormozi">⚡ Opus Pop</button>
+                        <button type="button" class="style-pill" data-caption="neon">✦ Neon Pill</button>
+                        <button type="button" class="style-pill" data-caption="clean">▬ Minimal Clean</button>
+                        <button type="button" class="style-pill" data-caption="none">✕ Off</button>
+                    </div>
+                </div>
+                <div class="style-group">
+                    <div class="style-group-label">Framing &amp; Aspect Ratio</div>
+                    <div class="pill-selector" id="aspectRatioSelector">
+                        <button type="button" class="style-pill active" data-aspect="9:16">9:16 Fill</button>
+                        <button type="button" class="style-pill" data-aspect="9:16-blur">9:16 Blur BG</button>
+                        <button type="button" class="style-pill" data-aspect="1:1">1:1 Square</button>
+                        <button type="button" class="style-pill" data-aspect="16:9">16:9 Wide</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlights-grid" id="highlights">
+
+                <div class="empty-state">
+                    Your detected highlights will appear here after video analysis.
+                </div>
+
+            </div>
+
+        </section>
+
+        </div><!-- /view-studio -->
+
+        <div id="view-projects" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>My Projects</h2>
+                    <p>Reopen any previously imported YouTube video or local upload without re-uploading.</p>
+                </div>
+                <button class="secondary-btn" id="refreshProjectsBtn">↻ Refresh</button>
+            </div>
+            <div class="library-grid" id="projectsGrid">
+                <div class="empty-state">Loading your projects...</div>
+            </div>
+        </div>
+
+        <div id="view-clips" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>My Clips</h2>
+                    <p>Preview, download, or manage all your exported 9:16 vertical clips.</p>
+                </div>
+                <button class="secondary-btn" id="refreshClipsBtn">↻ Refresh</button>
+            </div>
+            <div class="library-grid" id="clipsGrid">
+                <div class="empty-state">Loading your clips...</div>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+const API = window.location.origin.startsWith("http")
+    ? window.location.origin
+    : "http://127.0.0.1:8000";
+
+const videoInput = document.getElementById("videoInput");
+const youtubeUrl = document.getElementById("youtubeUrl");
+const previewYoutube = document.getElementById("previewYoutube");
+const processYoutube = document.getElementById("processYoutube");
+const youtubeMetaCard = document.getElementById("youtubeMetaCard");
+const ytThumb = document.getElementById("ytThumb");
+const ytTitle = document.getElementById("ytTitle");
+const ytSub = document.getElementById("ytSub");
+const ytWarn = document.getElementById("ytWarn");
+const toggleEmbedBtn = document.getElementById("toggleEmbedBtn");
+const youtubeEmbedWrap = document.getElementById("youtubeEmbedWrap");
+
+const browseBtn = document.getElementById("browseBtn");
+const uploadButton = document.getElementById("uploadBtn");
+const dropZone = document.getElementById("dropZone");
+const fileName = document.getElementById("fileName");
+const status = document.getElementById("status");
+const highlightsDiv = document.getElementById("highlights");
+const resultCount = document.getElementById("resultCount");
+
+const preview = document.getElementById("preview");
+const previewHeading = document.getElementById("previewHeading");
+const videoPreview = document.getElementById("videoPreview");
+const customClipBar = document.getElementById("customClipBar");
+const customStart = document.getElementById("customStart");
+const customEnd = document.getElementById("customEnd");
+const setStartNow = document.getElementById("setStartNow");
+const setEndNow = document.getElementById("setEndNow");
+const createCustomClipBtn = document.getElementById("createCustomClipBtn");
+const customClipStatus = document.getElementById("customClipStatus");
+
+let selectedFile = null;
+let previewUrl = null;
+let currentBackendFilename = null;
+let currentYoutubeId = null;
+let selectedCaptionStyle = "hormozi";
+let selectedAspectRatio = "9:16";
+
+document.querySelectorAll("#captionStyleSelector .style-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        selectedCaptionStyle = btn.dataset.caption;
+        document.querySelectorAll("#captionStyleSelector .style-pill").forEach((b) =>
+            b.classList.toggle("active", b === btn)
+        );
+    });
+});
+
+document.querySelectorAll("#aspectRatioSelector .style-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        selectedAspectRatio = btn.dataset.aspect;
+        document.querySelectorAll("#aspectRatioSelector .style-pill").forEach((b) =>
+            b.classList.toggle("active", b === btn)
+        );
+    });
+});
+
+// -----------------------------
+// Helpers
+// -----------------------------
+
+function setStatus(message, type = "") {
+    status.textContent = message;
+    status.className = "status" + (type ? " " + type : "");
+}
+
+function formatDuration(seconds) {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    if (hrs > 0) {
+        return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+async function readResponse(response) {
+    let data = {};
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid response from backend. Is the FastAPI server running?");
+    }
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Something went wrong.");
+    }
+
+    return data;
+}
+
+function setBusy(busy) {
+    uploadButton.disabled = busy;
+    browseBtn.disabled = busy;
+    processYoutube.disabled = busy;
+    previewYoutube.disabled = busy;
+}
+
+function getYoutubeVideoId(rawUrl) {
+    try {
+        const trimmed = (rawUrl || "").trim();
+        const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+        const parsed = new URL(normalized);
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+        let id = null;
+
+        if (host === "youtu.be") {
+            id = parsed.pathname.split("/").filter(Boolean)[0] || null;
+        } else if (
+            host === "youtube.com" ||
+            host === "m.youtube.com" ||
+            host === "music.youtube.com" ||
+            host === "youtube-nocookie.com"
+        ) {
+            if (parsed.pathname === "/watch") {
+                id = parsed.searchParams.get("v");
+            } else {
+                const match = parsed.pathname.match(
+                    /^\/(embed|shorts|live|v)\/([a-zA-Z0-9_-]{11})/
+                );
+                id = match ? match[2] : null;
+            }
+        }
+
+        return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    } catch {
+        return null;
+    }
+}
+
+// -----------------------------
+// YouTube Preview (metadata + optional embed)
+// -----------------------------
+
+async function fetchYoutubePreview(url) {
+    const videoId = getYoutubeVideoId(url);
+    if (!videoId) {
+        setStatus("Please enter a valid YouTube video URL.", "error");
+        youtubeMetaCard.style.display = "none";
+        return null;
+    }
+
+    currentYoutubeId = videoId;
+    youtubeEmbedWrap.style.display = "none";
+    youtubeEmbedWrap.innerHTML = "";
+    toggleEmbedBtn.textContent = "▶ Show YouTube Player";
+    ytWarn.textContent = "";
+
+    setStatus("Fetching YouTube video details...");
+
+    const response = await fetch(
+        `${API}/youtube-info?url=${encodeURIComponent(url)}`
+    );
+    const info = await readResponse(response);
+
+    ytThumb.src = info.thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+    ytTitle.textContent = info.title;
+    ytSub.textContent = `${info.channel} · Duration: ${formatDuration(info.duration)}`;
+    ytWarn.textContent = info.warning || "";
+    youtubeMetaCard.style.display = "block";
+
+    if (info.warning) {
+        setStatus(info.warning, "error");
+    } else {
+        setStatus(`Ready to import "${info.title}". Click "Import & Find Highlights" to continue.`);
+    }
+
+    return info;
+}
+
+previewYoutube.addEventListener("click", async () => {
+    const url = youtubeUrl.value.trim();
+    previewYoutube.disabled = true;
+    try {
+        await fetchYoutubePreview(url);
+    } catch (error) {
+        setStatus("Error: " + error.message, "error");
+    } finally {
+        previewYoutube.disabled = false;
+    }
+});
+
+youtubeUrl.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        previewYoutube.click();
+    }
+});
+
+toggleEmbedBtn.addEventListener("click", () => {
+    if (!currentYoutubeId) return;
+
+    if (youtubeEmbedWrap.style.display === "block") {
+        youtubeEmbedWrap.style.display = "none";
+        youtubeEmbedWrap.innerHTML = "";
+        toggleEmbedBtn.textContent = "▶ Show YouTube Player";
+    } else {
+        youtubeEmbedWrap.innerHTML = `
+            <iframe
+                width="100%"
+                height="315"
+                src="https://www.youtube.com/embed/${currentYoutubeId}"
+                title="YouTube video preview"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                style="border-radius:10px;">
+            </iframe>
+        `;
+        youtubeEmbedWrap.style.display = "block";
+        toggleEmbedBtn.textContent = "✕ Hide YouTube Player";
+    }
+});
+
+// -----------------------------
+// Local File Selection & Drag/Drop
+// -----------------------------
+
+browseBtn.addEventListener("click", () => {
+    videoInput.click();
+});
+
+videoInput.addEventListener("change", () => {
+    if (videoInput.files.length > 0) {
+        setSelectedFile(videoInput.files[0]);
+    }
+});
+
+function setSelectedFile(file) {
+    if (!file.type.startsWith("video/")) {
+        setStatus("Please select a valid video file.", "error");
+        return;
+    }
+
+    selectedFile = file;
+    fileName.textContent = "Selected: " + file.name;
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+
+    previewUrl = URL.createObjectURL(file);
+    videoPreview.src = previewUrl;
+    previewHeading.textContent = "Uploaded video preview";
+    preview.style.display = "block";
+    customClipBar.style.display = "none";
+
+    setStatus("Video selected. Ready to upload.");
+}
+
+dropZone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+});
+
+dropZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    dropZone.classList.remove("dragover");
+
+    const file = event.dataTransfer.files[0];
+    if (file) {
+        setSelectedFile(file);
+    }
+});
+
+// -----------------------------
+// Custom Clip Controls
+// -----------------------------
+
+setStartNow.addEventListener("click", () => {
+    customStart.value = videoPreview.currentTime.toFixed(1);
+});
+
+setEndNow.addEventListener("click", () => {
+    customEnd.value = videoPreview.currentTime.toFixed(1);
+});
+
+createCustomClipBtn.addEventListener("click", async () => {
+    if (!currentBackendFilename) return;
+
+    const start = parseFloat(customStart.value);
+    const end = parseFloat(customEnd.value);
+
+    if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || end <= start) {
+        customClipStatus.textContent = "Please enter valid start and end timestamps (end > start).";
+        return;
+    }
+
+    createCustomClipBtn.disabled = true;
+    customClipStatus.textContent = `Rendering ${selectedAspectRatio} clip (${selectedCaptionStyle === "none" ? "no captions" : selectedCaptionStyle + " captions"})...`;
+
+    try {
+        const params = new URLSearchParams({
+            start: String(start),
+            end: String(end),
+            caption_style: selectedCaptionStyle,
+            aspect_ratio: selectedAspectRatio,
+        });
+        const clipResponse = await fetch(
+            `${API}/create-clip/${encodeURIComponent(currentBackendFilename)}?${params.toString()}`,
+            { method: "POST" }
+        );
+        const result = await readResponse(clipResponse);
+
+        const downloadLink = document.createElement("a");
+        downloadLink.href = API + result.download_url;
+        downloadLink.textContent = "⬇ Download Custom MP4";
+        downloadLink.className = "download-link";
+        downloadLink.download = result.filename;
+
+        customClipStatus.textContent = "Custom clip ready: ";
+        customClipStatus.appendChild(downloadLink);
+        refreshCounts();
+    } catch (error) {
+        customClipStatus.textContent = "Error: " + error.message;
+    } finally {
+        createCustomClipBtn.disabled = false;
+    }
+});
+
+// -----------------------------
+// Load video into Studio Player + Transcribe + Highlights
+// -----------------------------
+
+function showBackendVideo(filename, titleLabel) {
+    currentBackendFilename = filename;
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+    videoPreview.src = `${API}/video/${encodeURIComponent(filename)}`;
+    previewHeading.textContent = titleLabel || "Imported video preview";
+    preview.style.display = "block";
+    customClipBar.style.display = "flex";
+    customClipStatus.textContent = "";
+
+    videoPreview.addEventListener("loadedmetadata", () => {
+        customStart.value = "0";
+        customEnd.value = Math.min(15, Math.floor(videoPreview.duration || 15)).toString();
+    }, { once: true });
+}
+
+async function processVideo(filename, titleLabel) {
+    showBackendVideo(filename, titleLabel);
+
+    setStatus("Step 2/3: Transcribing audio with Whisper... This may take a moment.");
+
+    const transcriptResponse = await fetch(
+        `${API}/transcribe/${encodeURIComponent(filename)}`,
+        { method: "POST" }
+    );
+    await readResponse(transcriptResponse);
+
+    setStatus("Step 3/3: Analyzing transcript and detecting highlights...");
+
+    const highlightResponse = await fetch(
+        `${API}/highlights/${encodeURIComponent(filename)}`
+    );
+    const highlightData = await readResponse(highlightResponse);
+
+    const clips = highlightData.highlights || [];
+
+    setStatus("Analysis complete! Preview, trim, or export your 9:16 clips below.", "success");
+    resultCount.textContent =
+        clips.length + (clips.length === 1 ? " highlight found" : " highlights found");
+
+    renderHighlights(clips, filename);
+}
+
+// -----------------------------
+// Render Highlight Cards
+// -----------------------------
+
+function renderHighlights(clips, filename) {
+    highlightsDiv.innerHTML = "";
+
+    if (clips.length === 0) {
+        highlightsDiv.innerHTML = `
+            <div class="empty-state">
+                No spoken highlights were detected. You can still create a custom clip using the video player above.
+            </div>
+        `;
+        return;
+    }
+
+    clips.forEach((clip, index) => {
+        const card = document.createElement("article");
+        card.className = "highlight-card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const number = document.createElement("div");
+        number.className = "clip-number";
+        number.textContent =
+            "HIGHLIGHT " + String(index + 1).padStart(2, "0");
+
+        const score = document.createElement("div");
+        const vScore = clip.virality_score ?? Math.min(99, 55 + (clip.score || 0) * 6);
+        score.className = "score" + (vScore >= 80 ? " high" : "");
+        score.textContent = `⚡ ${vScore}/100 Viral`;
+
+        top.append(number, score);
+
+        // Thumbnail
+        const thumbnail = document.createElement("img");
+        thumbnail.className = "highlight-thumbnail";
+        thumbnail.src =
+            `${API}/thumbnail/${encodeURIComponent(filename)}?time=${clip.start}`;
+        thumbnail.alt = "Highlight thumbnail";
+        thumbnail.loading = "lazy";
+        thumbnail.onerror = () => {
+            thumbnail.style.display = "none";
+        };
+
+        // Video preview
+        const previewBox = document.createElement("div");
+        previewBox.className = "highlight-preview";
+        previewBox.style.display = "none";
+
+        const video = document.createElement("video");
+        video.controls = true;
+        video.preload = "none";
+        video.playsInline = true;
+        video.style.width = "100%";
+
+        // Editable start/end controls
+        const trimRow = document.createElement("div");
+        trimRow.className = "trim-row";
+
+        const startLabel = document.createElement("label");
+        startLabel.textContent = "Start (s):";
+        const startInput = document.createElement("input");
+        startInput.type = "number";
+        startInput.step = "0.5";
+        startInput.min = "0";
+        startInput.value = clip.start;
+
+        const endLabel = document.createElement("label");
+        endLabel.textContent = "End (s):";
+        const endInput = document.createElement("input");
+        endInput.type = "number";
+        endInput.step = "0.5";
+        endInput.min = "0";
+        endInput.value = clip.end;
+
+        trimRow.append(startLabel, startInput, endLabel, endInput);
+
+        const getRange = () => ({
+            start: parseFloat(startInput.value),
+            end: parseFloat(endInput.value),
+        });
+
+        const previewButton = document.createElement("button");
+        previewButton.className = "preview-btn";
+        previewButton.textContent = "▶ Preview Highlight";
+
+        previewButton.addEventListener("click", async () => {
+            const { start } = getRange();
+            previewBox.style.display = "block";
+
+            if (!video.src) {
+                video.src = `${API}/video/${encodeURIComponent(filename)}`;
+
+                video.addEventListener("loadedmetadata", async () => {
+                    video.currentTime = Number.isNaN(start) ? clip.start : start;
+                    try {
+                        await video.play();
+                    } catch (error) {
+                        clipStatus.textContent = "Preview error: " + error.message;
+                    }
+                }, { once: true });
+
+                video.load();
+            } else {
+                video.currentTime = Number.isNaN(start) ? clip.start : start;
+                try {
+                    await video.play();
+                } catch (error) {
+                    clipStatus.textContent = "Preview error: " + error.message;
+                }
+            }
+        });
+
+        previewBox.appendChild(video);
+
+        // Stop playback at highlight end
+        video.addEventListener("timeupdate", () => {
+            const { end } = getRange();
+            const stopAt = Number.isNaN(end) ? clip.end : end;
+            if (video.currentTime >= stopAt) {
+                video.pause();
+                video.currentTime = stopAt;
+            }
+        });
+
+        const time = document.createElement("div");
+        time.className = "time";
+        time.textContent =
+            `◷ ${formatDuration(clip.start)} — ${formatDuration(clip.end)} (${clip.duration}s)`;
+
+        const clipTitle = document.createElement("div");
+        clipTitle.className = "clip-title";
+        clipTitle.textContent = clip.title || "Highlight Moment";
+
+        const text = document.createElement("p");
+        text.className = "clip-text";
+        text.textContent = clip.text;
+
+        const reasons = document.createElement("div");
+        reasons.className = "reasons";
+        reasons.textContent =
+            "✦ " + (clip.reasons || []).join(" · ");
+
+        const createButton = document.createElement("button");
+        createButton.className = "create-btn";
+        createButton.textContent = "✂ Export Captioned Clip";
+
+        const clipStatus = document.createElement("div");
+        clipStatus.className = "clip-status";
+
+        const renderedBox = document.createElement("div");
+        renderedBox.className = "rendered-clip-box";
+
+        card.append(
+            top,
+            thumbnail,
+            previewButton,
+            previewBox,
+            time,
+            trimRow,
+            clipTitle,
+            text,
+            reasons,
+            createButton,
+            clipStatus,
+            renderedBox
+        );
+
+        highlightsDiv.appendChild(card);
+
+        // Create clip with selected captions + aspect ratio
+        createButton.addEventListener("click", async () => {
+            const { start, end } = getRange();
+            if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || end <= start) {
+                clipStatus.textContent = "Invalid timestamps (end must be greater than start).";
+                return;
+            }
+
+            createButton.disabled = true;
+            clipStatus.textContent =
+                `Rendering ${selectedAspectRatio} clip with ${selectedCaptionStyle === "none" ? "no" : selectedCaptionStyle} captions...`;
+
+            try {
+                const params = new URLSearchParams({
+                    start: String(start),
+                    end: String(end),
+                    caption_style: selectedCaptionStyle,
+                    aspect_ratio: selectedAspectRatio,
+                });
+                const clipResponse = await fetch(
+                    `${API}/create-clip/${encodeURIComponent(filename)}?${params.toString()}`,
+                    { method: "POST" }
+                );
+
+                const result = await readResponse(clipResponse);
+
+                const downloadLink = document.createElement("a");
+                downloadLink.href = API + result.download_url;
+                downloadLink.textContent = "⬇ Download MP4";
+                downloadLink.className = "download-link";
+                downloadLink.download = result.filename;
+
+                clipStatus.textContent = "Your clip is ready: ";
+                clipStatus.appendChild(downloadLink);
+
+                renderedBox.innerHTML = "";
+                const outVideo = document.createElement("video");
+                outVideo.controls = true;
+                outVideo.playsInline = true;
+                outVideo.src = API + result.download_url;
+                renderedBox.appendChild(outVideo);
+                renderedBox.style.display = "block";
+
+                refreshCounts();
+
+            } catch (error) {
+                clipStatus.textContent = "Error: " + error.message;
+            } finally {
+                createButton.disabled = false;
+            }
+        });
+    });
+}
+
+// -----------------------------
+// Upload Local Video
+// -----------------------------
+
+uploadButton.addEventListener("click", async () => {
+    if (!selectedFile) {
+        setStatus("Please select a video file first.", "error");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    setBusy(true);
+    highlightsDiv.innerHTML = "";
+    resultCount.textContent = "Processing video...";
+
+    try {
+        setStatus("Step 1/3: Uploading video...");
+
+        const response = await fetch(`${API}/upload`, {
+            method: "POST",
+            body: formData,
+        });
+
+        const data = await readResponse(response);
+        refreshCounts();
+        await processVideo(data.filename, `Uploaded: ${selectedFile.name}`);
+
+    } catch (error) {
+        setStatus("Error: " + error.message, "error");
+        resultCount.textContent = "Analysis failed";
+    } finally {
+        setBusy(false);
+    }
+});
+
+// -----------------------------
+// Import & Process YouTube Video
+// -----------------------------
+
+processYoutube.addEventListener("click", async () => {
+    const url = youtubeUrl.value.trim();
+
+    if (!getYoutubeVideoId(url)) {
+        setStatus("Please enter a valid YouTube video URL.", "error");
+        return;
+    }
+
+    setBusy(true);
+    highlightsDiv.innerHTML = "";
+    resultCount.textContent = "Importing YouTube video...";
+
+    try {
+        const info = await fetchYoutubePreview(url);
+        if (info && !info.can_import) {
+            resultCount.textContent = "Cannot import video";
+            return;
+        }
+
+        setStatus("Step 1/3: Downloading video from YouTube...");
+
+        const params = new URLSearchParams({ url });
+        if (info) {
+            if (info.title) params.set("title", info.title);
+            if (info.channel) params.set("channel", info.channel);
+            if (info.duration) params.set("duration", String(info.duration));
+        }
+
+        const importResponse = await fetch(
+            `${API}/import-youtube?${params.toString()}`,
+            { method: "POST" }
+        );
+
+        const imported = await readResponse(importResponse);
+        fileName.textContent = "Imported from YouTube: " + (info ? info.title : imported.filename);
+        refreshCounts();
+
+        await processVideo(
+            imported.filename,
+            info ? `YouTube: ${info.title}` : "Imported YouTube video"
+        );
+
+    } catch (error) {
+        setStatus("Error: " + error.message, "error");
+        resultCount.textContent = "Analysis failed";
+    } finally {
+        setBusy(false);
+    }
+});
+
+// -----------------------------
+// Sidebar Navigation, My Projects & My Clips
+// -----------------------------
+
+const breadcrumb = document.getElementById("breadcrumb");
+const navItems = document.querySelectorAll(".nav-item[data-view]");
+const views = {
+    studio: document.getElementById("view-studio"),
+    projects: document.getElementById("view-projects"),
+    clips: document.getElementById("view-clips"),
+};
+const projectsGrid = document.getElementById("projectsGrid");
+const clipsGrid = document.getElementById("clipsGrid");
+const projectsBadge = document.getElementById("projectsBadge");
+const clipsBadge = document.getElementById("clipsBadge");
+const refreshProjectsBtn = document.getElementById("refreshProjectsBtn");
+const refreshClipsBtn = document.getElementById("refreshClipsBtn");
+
+const VIEW_LABELS = {
+    studio: "Workspace / Video Studio",
+    projects: "Workspace / My Projects",
+    clips: "Workspace / My Clips",
+};
+
+function formatDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    });
+}
+
+function switchView(viewName) {
+    Object.entries(views).forEach(([name, el]) => {
+        el.classList.toggle("active", name === viewName);
+    });
+    navItems.forEach((item) => {
+        item.classList.toggle("active", item.dataset.view === viewName);
+    });
+    breadcrumb.textContent = VIEW_LABELS[viewName] || VIEW_LABELS.studio;
+
+    if (viewName === "projects") {
+        loadProjects();
+    } else if (viewName === "clips") {
+        loadClips();
+    }
+}
+
+navItems.forEach((item) => {
+    item.addEventListener("click", () => switchView(item.dataset.view));
+});
+
+refreshProjectsBtn.addEventListener("click", () => loadProjects());
+refreshClipsBtn.addEventListener("click", () => loadClips());
+
+async function refreshCounts() {
+    try {
+        const [pRes, cRes] = await Promise.all([
+            fetch(`${API}/projects`),
+            fetch(`${API}/clips`),
+        ]);
+        if (pRes.ok) {
+            const pData = await pRes.json();
+            projectsBadge.textContent = String(pData.total ?? 0);
+        }
+        if (cRes.ok) {
+            const cData = await cRes.json();
+            clipsBadge.textContent = String(cData.total ?? 0);
+        }
+    } catch {
+        // Ignore silent badge refresh errors
+    }
+}
+
+async function openProjectInStudio(project) {
+    switchView("studio");
+    showBackendVideo(project.filename, project.title);
+    fileName.textContent = "Opened project: " + project.title;
+
+    if (project.has_transcript) {
+        setStatus("Loading saved highlights for \"" + project.title + "\"...");
+        resultCount.textContent = "Loading highlights...";
+        try {
+            const hlRes = await fetch(
+                `${API}/highlights/${encodeURIComponent(project.filename)}`
+            );
+            const hlData = await readResponse(hlRes);
+            const clips = hlData.highlights || [];
+            setStatus("Loaded saved project! Preview, trim, or export clips below.", "success");
+            resultCount.textContent =
+                clips.length + (clips.length === 1 ? " highlight found" : " highlights found");
+            renderHighlights(clips, project.filename);
+        } catch (error) {
+            setStatus("Error loading highlights: " + error.message, "error");
+        }
+    } else {
+        setBusy(true);
+        highlightsDiv.innerHTML = "";
+        resultCount.textContent = "Transcribing project...";
+        try {
+            await processVideo(project.filename, project.title);
+            refreshCounts();
+        } catch (error) {
+            setStatus("Error: " + error.message, "error");
+            resultCount.textContent = "Analysis failed";
+        } finally {
+            setBusy(false);
+        }
+    }
+}
+
+async function loadProjects() {
+    projectsGrid.innerHTML = `<div class="empty-state">Loading your projects...</div>`;
+    try {
+        const response = await fetch(`${API}/projects`);
+        const data = await readResponse(response);
+        const projects = data.projects || [];
+        projectsBadge.textContent = String(projects.length);
+
+        if (projects.length === 0) {
+            projectsGrid.innerHTML = `
+                <div class="empty-state">
+                    No projects yet. Import a YouTube link or upload a video in Video Studio.
+                </div>
+            `;
+            return;
+        }
+
+        projectsGrid.innerHTML = "";
+
+        projects.forEach((project) => {
+            const card = document.createElement("article");
+            card.className = "library-card";
+
+            const thumb = document.createElement("img");
+            thumb.className = "project-thumb";
+            thumb.src = API + project.thumbnail_url;
+            thumb.alt = project.title;
+            thumb.loading = "lazy";
+            thumb.onerror = () => {
+                thumb.style.display = "none";
+            };
+
+            const badges = document.createElement("div");
+            badges.className = "badge-row";
+
+            const srcPill = document.createElement("span");
+            srcPill.className = "pill " + (project.source === "youtube" ? "youtube" : "");
+            srcPill.textContent = project.source === "youtube" ? "YouTube" : "Upload";
+            badges.appendChild(srcPill);
+
+            const trPill = document.createElement("span");
+            trPill.className = "pill " + (project.has_transcript ? "green" : "muted");
+            trPill.textContent = project.has_transcript ? "Analyzed" : "Not analyzed";
+            badges.appendChild(trPill);
+
+            if (project.clips_count > 0) {
+                const clipPill = document.createElement("span");
+                clipPill.className = "pill";
+                clipPill.textContent =
+                    project.clips_count + (project.clips_count === 1 ? " clip" : " clips");
+                badges.appendChild(clipPill);
+            }
+
+            const title = document.createElement("div");
+            title.className = "card-title";
+            title.textContent = project.title;
+
+            const metaParts = [];
+            if (project.channel) metaParts.push(project.channel);
+            if (project.duration) metaParts.push(formatDuration(project.duration));
+            if (project.size_mb) metaParts.push(`${project.size_mb} MB`);
+            const dateStr = formatDate(project.created_at);
+            if (dateStr) metaParts.push(dateStr);
+
+            const meta = document.createElement("div");
+            meta.className = "card-meta";
+            meta.textContent = metaParts.join(" · ");
+
+            const actions = document.createElement("div");
+            actions.className = "card-actions";
+
+            const openBtn = document.createElement("button");
+            openBtn.className = "primary-btn";
+            openBtn.textContent = project.has_transcript ? "Open in Studio" : "Analyze & Open";
+            openBtn.addEventListener("click", () => openProjectInStudio(project));
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "danger-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", async () => {
+                if (!confirm(`Delete "${project.title}" and its transcript?`)) return;
+                deleteBtn.disabled = true;
+                try {
+                    const delRes = await fetch(
+                        `${API}/projects/${encodeURIComponent(project.filename)}`,
+                        { method: "DELETE" }
+                    );
+                    await readResponse(delRes);
+                    loadProjects();
+                } catch (err) {
+                    alert("Could not delete project: " + err.message);
+                    deleteBtn.disabled = false;
+                }
+            });
+
+            actions.append(openBtn, deleteBtn);
+            card.append(thumb, badges, title, meta, actions);
+            projectsGrid.appendChild(card);
+        });
+    } catch (error) {
+        projectsGrid.innerHTML = `<div class="empty-state">Error loading projects: ${error.message}</div>`;
+    }
+}
+
+async function loadClips() {
+    clipsGrid.innerHTML = `<div class="empty-state">Loading your clips...</div>`;
+    try {
+        const response = await fetch(`${API}/clips`);
+        const data = await readResponse(response);
+        const clips = data.clips || [];
+        clipsBadge.textContent = String(clips.length);
+
+        if (clips.length === 0) {
+            clipsGrid.innerHTML = `
+                <div class="empty-state">
+                    No exported clips yet. Create a 9:16 clip from any highlight or custom range in Video Studio.
+                </div>
+            `;
+            return;
+        }
+
+        clipsGrid.innerHTML = "";
+
+        clips.forEach((clip) => {
+            const card = document.createElement("article");
+            card.className = "library-card";
+
+            const video = document.createElement("video");
+            video.className = "clip-video-player";
+            video.controls = true;
+            video.preload = "metadata";
+            video.playsInline = true;
+            video.src = API + clip.download_url;
+
+            const badges = document.createElement("div");
+            badges.className = "badge-row";
+
+            const ASPECT_LABELS = {
+                "9x16": "9:16 Fill",
+                "9x16blur": "9:16 Blur BG",
+                "1x1": "1:1 Square",
+                "16x9": "16:9 Wide",
+            };
+            const CAP_LABELS = {
+                hormozi: "Opus Pop",
+                neon: "Neon Pill",
+                clean: "Minimal Clean",
+            };
+
+            const formatPill = document.createElement("span");
+            formatPill.className = "pill";
+            formatPill.textContent = ASPECT_LABELS[clip.aspect_tag] || "9:16 MP4";
+            badges.appendChild(formatPill);
+
+            if (clip.caption_style && CAP_LABELS[clip.caption_style]) {
+                const capPill = document.createElement("span");
+                capPill.className = "pill";
+                capPill.textContent = "CC · " + CAP_LABELS[clip.caption_style];
+                badges.appendChild(capPill);
+            }
+
+            if (clip.duration !== null && clip.duration !== undefined) {
+                const durPill = document.createElement("span");
+                durPill.className = "pill green";
+                durPill.textContent = `${clip.duration}s`;
+                badges.appendChild(durPill);
+            }
+
+            const title = document.createElement("div");
+            title.className = "card-title";
+            title.textContent = clip.project_title;
+
+            const metaParts = [];
+            if (clip.start !== null && clip.end !== null) {
+                metaParts.push(`${formatDuration(clip.start)} — ${formatDuration(clip.end)}`);
+            }
+            if (clip.size_mb) metaParts.push(`${clip.size_mb} MB`);
+            const dateStr = formatDate(clip.created_at);
+            if (dateStr) metaParts.push(dateStr);
+
+            const meta = document.createElement("div");
+            meta.className = "card-meta";
+            meta.textContent = metaParts.join(" · ");
+
+            const actions = document.createElement("div");
+            actions.className = "card-actions";
+
+            const downloadBtn = document.createElement("a");
+            downloadBtn.className = "primary-btn";
+            downloadBtn.href = API + clip.download_url;
+            downloadBtn.download = clip.filename;
+            downloadBtn.textContent = "⬇ Download MP4";
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "danger-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", async () => {
+                if (!confirm("Delete this exported clip?")) return;
+                deleteBtn.disabled = true;
+                try {
+                    const delRes = await fetch(
+                        `${API}/clips/${encodeURIComponent(clip.filename)}`,
+                        { method: "DELETE" }
+                    );
+                    await readResponse(delRes);
+                    loadClips();
+                } catch (err) {
+                    alert("Could not delete clip: " + err.message);
+                    deleteBtn.disabled = false;
+                }
+            });
+
+            actions.append(downloadBtn, deleteBtn);
+            card.append(video, badges, title, meta, actions);
+            clipsGrid.appendChild(card);
+        });
+    } catch (error) {
+        clipsGrid.innerHTML = `<div class="empty-state">Error loading clips: ${error.message}</div>`;
+    }
+}
+
+// Initial badge counts on page load
+refreshCounts();
+</script>
+
+</body>
+</html>
