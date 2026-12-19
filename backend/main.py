@@ -1,3 +1,4 @@
+import base64
 import json
 import mimetypes
 import os
@@ -114,6 +115,37 @@ def find_js_runtime_args() -> list[str]:
     return []
 
 
+def get_yt_cookies_args() -> list[str]:
+    """Return yt-dlp --cookies args if YT_COOKIES_FILE, YT_COOKIES_B64, or YT_COOKIES is set."""
+    cookies_file_env = os.environ.get("YT_COOKIES_FILE", "").strip()
+    if cookies_file_env and Path(cookies_file_env).is_file():
+        return ["--cookies", cookies_file_env]
+
+    cookies_content = None
+    b64_val = os.environ.get("YT_COOKIES_B64", "").strip()
+    if b64_val:
+        try:
+            cookies_content = base64.b64decode(b64_val).decode("utf-8")
+        except Exception:
+            cookies_content = None
+
+    if not cookies_content:
+        raw_val = os.environ.get("YT_COOKIES", "").strip()
+        if raw_val:
+            cookies_content = raw_val
+
+    if not cookies_content:
+        return []
+
+    cookies_path = OUTPUT_DIR / ".yt_cookies.txt"
+    cookies_path.write_text(cookies_content, encoding="utf-8")
+    try:
+        os.chmod(cookies_path, 0o600)
+    except OSError:
+        pass
+    return ["--cookies", str(cookies_path)]
+
+
 def validate_youtube_url(raw_url: str) -> str:
     """Validate that the URL points to a specific YouTube video."""
     url = (raw_url or "").strip()
@@ -171,7 +203,7 @@ def format_yt_dlp_error(stderr: str) -> str:
     if "sign in to confirm your age" in lower or "age-restricted" in lower:
         return "This YouTube video is age-restricted and requires authentication."
     if "sign in to confirm you" in lower or "not a bot" in lower:
-        return "YouTube blocked automated download (bot check). Try another video or update yt-dlp."
+        return "YouTube requires authentication from this cloud server IP. Add YT_COOKIES_B64 in Railway Variables (or upload the video file directly)."
     if "members-only" in lower or "join this channel" in lower:
         return "This YouTube video is members-only and cannot be imported."
     if "not available in your country" in lower or "geo" in lower:
@@ -244,6 +276,7 @@ def youtube_info(url: str):
         "-m",
         "yt_dlp",
         *find_js_runtime_args(),
+        *get_yt_cookies_args(),
         "--no-playlist",
         "--no-warnings",
         "--dump-json",
@@ -326,6 +359,7 @@ def import_youtube(
         "-m",
         "yt_dlp",
         *find_js_runtime_args(),
+        *get_yt_cookies_args(),
         "--no-playlist",
         "--no-warnings",
         "--no-progress",
@@ -557,6 +591,37 @@ def _build_windows(segments: list[dict], target_min: float = 12.0, target_max: f
     """Group adjacent transcript segments into coherent clip windows."""
     if not segments:
         return []
+
+
+def get_yt_cookies_args() -> list[str]:
+    """Return yt-dlp --cookies args if YT_COOKIES_FILE, YT_COOKIES_B64, or YT_COOKIES is set."""
+    cookies_file_env = os.environ.get("YT_COOKIES_FILE", "").strip()
+    if cookies_file_env and Path(cookies_file_env).is_file():
+        return ["--cookies", cookies_file_env]
+
+    cookies_content = None
+    b64_val = os.environ.get("YT_COOKIES_B64", "").strip()
+    if b64_val:
+        try:
+            cookies_content = base64.b64decode(b64_val).decode("utf-8")
+        except Exception:
+            cookies_content = None
+
+    if not cookies_content:
+        raw_val = os.environ.get("YT_COOKIES", "").strip()
+        if raw_val:
+            cookies_content = raw_val
+
+    if not cookies_content:
+        return []
+
+    cookies_path = OUTPUT_DIR / ".yt_cookies.txt"
+    cookies_path.write_text(cookies_content, encoding="utf-8")
+    try:
+        os.chmod(cookies_path, 0o600)
+    except OSError:
+        pass
+    return ["--cookies", str(cookies_path)]
 
     windows: list[dict] = []
     n = len(segments)
