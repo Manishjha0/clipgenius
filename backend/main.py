@@ -95,7 +95,7 @@ def find_js_runtime_args() -> list[str]:
     for runtime in ("deno", "node", "bun"):
         found = shutil.which(runtime)
         if found:
-            return ["--js-runtimes", f"{runtime}:{found}"]
+            return ["--js-runtimes", f"{runtime}:{found}", "--remote-components", "ejs:github"]
 
     # Fallback: check common macOS install locations (e.g. nvm, Homebrew)
     candidate_paths = [
@@ -110,7 +110,7 @@ def find_js_runtime_args() -> list[str]:
 
     for runtime, path in candidate_paths:
         if path.is_file():
-            return ["--js-runtimes", f"{runtime}:{path}"]
+            return ["--js-runtimes", f"{runtime}:{path}", "--remote-components", "ejs:github"]
 
     return []
 
