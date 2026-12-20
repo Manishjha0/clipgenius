@@ -125,7 +125,8 @@ def get_yt_cookies_args() -> list[str]:
     b64_val = os.environ.get("YT_COOKIES_B64", "").strip()
     if b64_val:
         try:
-            cookies_content = base64.b64decode(b64_val).decode("utf-8")
+            cleaned_b64 = "".join(b64_val.split())
+            cookies_content = base64.b64decode(cleaned_b64).decode("utf-8")
         except Exception:
             cookies_content = None
 
@@ -227,9 +228,20 @@ def home():
 
 @app.get("/health")
 def health():
+    cookies_args = get_yt_cookies_args()
+    cookies_count = 0
+    if len(cookies_args) == 2 and Path(cookies_args[1]).is_file():
+        cookies_count = sum(
+            1
+            for line in Path(cookies_args[1]).read_text(encoding="utf-8", errors="ignore").splitlines()
+            if line.strip() and not line.startswith("#")
+        )
     return {
         "message": "Welcome to ClipGenius API",
         "status": "running",
+        "js_runtime_configured": bool(find_js_runtime_args()),
+        "yt_cookies_configured": bool(cookies_args),
+        "yt_cookies_count": cookies_count,
     }
 
 
@@ -603,7 +615,8 @@ def get_yt_cookies_args() -> list[str]:
     b64_val = os.environ.get("YT_COOKIES_B64", "").strip()
     if b64_val:
         try:
-            cookies_content = base64.b64decode(b64_val).decode("utf-8")
+            cleaned_b64 = "".join(b64_val.split())
+            cookies_content = base64.b64decode(cleaned_b64).decode("utf-8")
         except Exception:
             cookies_content = None
 
