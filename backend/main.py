@@ -682,38 +682,6 @@ def _build_windows(segments: list[dict], target_min: float = 12.0, target_max: f
     if not segments:
         return []
 
-
-def get_yt_cookies_args() -> list[str]:
-    """Return yt-dlp --cookies args if YT_COOKIES_FILE, YT_COOKIES_B64, or YT_COOKIES is set."""
-    cookies_file_env = os.environ.get("YT_COOKIES_FILE", "").strip()
-    if cookies_file_env and Path(cookies_file_env).is_file():
-        return ["--cookies", cookies_file_env]
-
-    cookies_content = None
-    b64_val = os.environ.get("YT_COOKIES_B64", "").strip()
-    if b64_val:
-        try:
-            cleaned_b64 = "".join(b64_val.split())
-            cookies_content = base64.b64decode(cleaned_b64).decode("utf-8")
-        except Exception:
-            cookies_content = None
-
-    if not cookies_content:
-        raw_val = os.environ.get("YT_COOKIES", "").strip()
-        if raw_val:
-            cookies_content = raw_val
-
-    if not cookies_content:
-        return []
-
-    cookies_path = OUTPUT_DIR / ".yt_cookies.txt"
-    cookies_path.write_text(cookies_content, encoding="utf-8")
-    try:
-        os.chmod(cookies_path, 0o600)
-    except OSError:
-        pass
-    return ["--cookies", str(cookies_path)]
-
     windows: list[dict] = []
     n = len(segments)
     i = 0
