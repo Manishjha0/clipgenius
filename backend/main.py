@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
@@ -88,6 +89,9 @@ ALLOWED_YOUTUBE_HOSTS = {
 MAX_YOUTUBE_DURATION_SECONDS = 3600  # 60 minutes
 
 whisper_model = None
+whisper_lock = threading.Lock()
+WHISPER_MODEL_NAME = os.environ.get("WHISPER_MODEL", "base")
+TRANSCRIBE_JOBS: dict[str, dict] = {}
 
 
 def find_js_runtime_args() -> list[str]:
@@ -454,72 +458,146 @@ def import_youtube(
     }
 
 
+def _get_whisper_model() -> WhisperModel:
+    global whisper_model
+    with whisper_lock:
+        if whisper_model is None:
+            whisper_model = WhisperModel(
+                WHISPER_MODEL_NAME,
+                device="cpu",
+                compute_type="int8",
+            )
+    return whisper_model
+
+
+def _run_transcription(filename: str, job: dict | None = None) -> dict:
+    video_path = UPLOAD_DIR / filename
+    if not video_path.is_file() or video_path.name != filename:
+        raise FileNotFoundError("Video not found")
+
+    if job is not None:
+        job["stage"] = "Loading speech model..."
+
+    model = _get_whisper_model()
+
+    if job is not None:
+        job["stage"] = "Transcribing audio..."
+
+    segments, info = model.transcribe(
+        str(video_path),
+        beam_size=1,
+        word_timestamps=True,
+    )
+
+    total_duration = round(info.duration, 2) if getattr(info, "duration", None) else 0
+    if job is not None:
+        job["duration"] = total_duration
+
+    transcription = []
+    for segment in segments:
+        words = []
+        for w in getattr(segment, "words", None) or []:
+            w_text = (w.word or "").strip()
+            if w_text:
+                words.append(
+                    {
+                        "word": w_text,
+                        "start": round(w.start, 2),
+                        "end": round(w.end, 2),
+                    }
+                )
+        transcription.append(
+            {
+                "start": round(segment.start, 2),
+                "end": round(segment.end, 2),
+                "text": segment.text.strip(),
+                "words": words,
+            }
+        )
+        if job is not None and total_duration > 0:
+            job["progress"] = min(99, int((segment.end / total_duration) * 100))
+
+    transcript_data = {
+        "filename": filename,
+        "language": info.language,
+        "duration": total_duration,
+        "transcription": transcription,
+    }
+
+    transcript_file = OUTPUT_DIR / f"{Path(filename).stem}.json"
+    with transcript_file.open("w", encoding="utf-8") as f:
+        json.dump(transcript_data, f, ensure_ascii=False, indent=2)
+
+    _upsert_project_meta(
+        filename,
+        duration=total_duration,
+        language=info.language,
+    )
+
+    return transcript_data
+
+
 @app.post("/transcribe/{filename}")
 def transcribe_video(filename: str):
-    global whisper_model
-
     video_path = UPLOAD_DIR / filename
 
     if not video_path.is_file() or video_path.name != filename:
         raise HTTPException(status_code=404, detail="Video not found")
 
     try:
-        if whisper_model is None:
-            whisper_model = WhisperModel(
-                "base",
-                device="cpu",
-                compute_type="int8",
-            )
-
-        segments, info = whisper_model.transcribe(
-            str(video_path),
-            beam_size=5,
-            word_timestamps=True,
-        )
-
-        transcription = []
-        for segment in segments:
-            words = []
-            for w in getattr(segment, "words", None) or []:
-                w_text = (w.word or "").strip()
-                if w_text:
-                    words.append(
-                        {
-                            "word": w_text,
-                            "start": round(w.start, 2),
-                            "end": round(w.end, 2),
-                        }
-                    )
-            transcription.append(
-                {
-                    "start": round(segment.start, 2),
-                    "end": round(segment.end, 2),
-                    "text": segment.text.strip(),
-                    "words": words,
-                }
-            )
-
-        transcript_data = {
-            "filename": filename,
-            "language": info.language,
-            "duration": round(info.duration, 2),
-            "transcription": transcription,
-        }
-
-        transcript_file = OUTPUT_DIR / f"{Path(filename).stem}.json"
-        with transcript_file.open("w", encoding="utf-8") as f:
-            json.dump(transcript_data, f, ensure_ascii=False, indent=2)
-
-        _upsert_project_meta(
-            filename,
-            duration=round(info.duration, 2),
-            language=info.language,
-        )
-
-        return transcript_data
-
+        return _run_transcription(filename)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/transcribe-start/{filename}")
+def transcribe_video_start(filename: str):
+    video_path = UPLOAD_DIR / filename
+
+    if not video_path.is_file() or video_path.name != filename:
+        raise HTTPException(status_code=404, detail="Video not found")
+
+    job_id = str(uuid.uuid4())
+    job = {
+        "job_id": job_id,
+        "filename": filename,
+        "status": "processing",
+        "stage": "Starting transcription...",
+        "progress": 0,
+        "duration": 0,
+        "error": None,
+        "result": None,
+    }
+    TRANSCRIBE_JOBS[job_id] = job
+
+    def worker():
+        try:
+            result = _run_transcription(filename, job=job)
+            job["progress"] = 100
+            job["stage"] = "Done"
+            job["result"] = result
+            job["status"] = "done"
+        except Exception as e:
+            job["status"] = "error"
+            job["error"] = str(e)
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"job_id": job_id, "status": "processing"}
+
+
+@app.get("/jobs/{job_id}")
+def get_job_status(job_id: str):
+    job = TRANSCRIBE_JOBS.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return {
+        "job_id": job["job_id"],
+        "status": job["status"],
+        "stage": job["stage"],
+        "progress": job["progress"],
+        "duration": job["duration"],
+        "error": job["error"],
+    }
 
 
 HOOK_PATTERN = re.compile(

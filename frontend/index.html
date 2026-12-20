@@ -1242,7 +1242,13 @@ async function readResponse(response) {
     try {
         data = await response.json();
     } catch {
-        throw new Error("Invalid response from backend. Is the FastAPI server running?");
+        if (response.status === 413) {
+            throw new Error("Video file is too large for the server upload limit. Try a smaller file (under 100 MB).");
+        }
+        if (response.status >= 500) {
+            throw new Error(`Server error (HTTP ${response.status}). The server may be restarting or busy—please try again in a few seconds.`);
+        }
+        throw new Error(`Unexpected response (HTTP ${response.status}) from server.`);
     }
 
     if (!response.ok) {
@@ -1510,13 +1516,30 @@ function showBackendVideo(filename, titleLabel) {
 async function processVideo(filename, titleLabel) {
     showBackendVideo(filename, titleLabel);
 
-    setStatus("Step 2/3: Transcribing audio with Whisper... This may take a moment.");
+    setStatus("Step 2/3: Starting Whisper transcription...");
 
-    const transcriptResponse = await fetch(
-        `${API}/transcribe/${encodeURIComponent(filename)}`,
+    const startRes = await fetch(
+        `${API}/transcribe-start/${encodeURIComponent(filename)}`,
         { method: "POST" }
     );
-    await readResponse(transcriptResponse);
+    const { job_id } = await readResponse(startRes);
+
+    // Poll background transcription job so long videos never hit proxy timeouts
+    while (true) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const jobRes = await fetch(`${API}/jobs/${encodeURIComponent(job_id)}`);
+        const job = await readResponse(jobRes);
+
+        if (job.status === "done") {
+            break;
+        }
+        if (job.status === "error") {
+            throw new Error(job.error || "Transcription failed.");
+        }
+
+        const pct = job.progress > 0 ? ` (${job.progress}%)` : "";
+        setStatus(`Step 2/3: ${job.stage || "Transcribing audio..."}${pct}`);
+    }
 
     setStatus("Step 3/3: Analyzing transcript and detecting highlights...");
 
@@ -1527,7 +1550,7 @@ async function processVideo(filename, titleLabel) {
 
     const clips = highlightData.highlights || [];
 
-    setStatus("Analysis complete! Preview, trim, or export your 9:16 clips below.", "success");
+    setStatus("Analysis complete! Preview, trim, or export your clips below.", "success");
     resultCount.textContent =
         clips.length + (clips.length === 1 ? " highlight found" : " highlights found");
 
